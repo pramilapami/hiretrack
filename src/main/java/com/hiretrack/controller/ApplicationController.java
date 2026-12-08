@@ -56,15 +56,22 @@ public class ApplicationController {
         @RequestParam(required = false) Integer minSalary,
         @PageableDefault(size = 10, sort = "dateApplied", direction = DESC) Pageable pageable
     ) {
-        return applicationService.listApplications(new ApplicationFilter(status, workMode, companyName, startDate, endDate, minSalary), pageable);
+        return applicationService.listApplications(new ApplicationFilter(status, workMode, companyName, startDate, endDate, minSalary, null), pageable);
     }
     @GetMapping("/follow-ups")
     public Page<ApplicationFollowup> followUps(
-        @RequestParam(defaultValue = "7") @Min(0) int days,
+        @RequestParam(defaultValue = "7") @Min(0) Integer days,
         @PageableDefault(size = 10, sort = "dateApplied", direction = ASC) Pageable pageable
     ) {
         return applicationService.getFollowUps(days, pageable);
     }
+    // @GetMapping("/{id}/history")
+    // public Page<ApplicationHistory> getApplicationHistory(
+    //     @PathVariable Long id,
+    //     @PageableDefault(size = 10, sort = "statusChangedAt", direction = ASC) Pageable pageable
+    // ) {
+    //     return applicationService.getFollowUps(1, pageable);
+    // }
     @GetMapping("/stats")
     public ApplicationStatsResponse getStats(){
         return applicationService.getStats();

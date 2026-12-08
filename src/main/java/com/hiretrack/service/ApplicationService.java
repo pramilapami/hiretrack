@@ -17,6 +17,7 @@ import com.hiretrack.exception.ApplicationNotFoundException;
 import com.hiretrack.exception.DuplicateApplicationException;
 import com.hiretrack.exception.InvalidStatusTransitionException;
 import com.hiretrack.exception.InvalidSalaryRangeException;
+import com.hiretrack.exception.InvalidRangeException;
 import org.springframework.data.jpa.domain.Specification;
 import com.hiretrack.dto.ApplicationFilter;
 import org.springframework.data.domain.Page;
@@ -25,7 +26,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Service
 public class ApplicationService {
@@ -74,7 +75,7 @@ public class ApplicationService {
                 request.companyName().trim(), request.jobTitle().trim(), request.dateApplied(), id)){
             throw new DuplicateApplicationException(request.companyName().trim(), request.jobTitle().trim(), request.dateApplied());
         }
-
+        existing.setStatusChangedAt(LocalDateTime.now(clock));
         validateSalaryRange(request.salaryMin(), request.salaryMax());
         request.applyTo(existing);
         return ApplicationResponse.fromEntity(applicationRepository.save(existing));
@@ -84,6 +85,7 @@ public class ApplicationService {
         if (!existing.getStatus().canMoveTo(req.status()))
             throw new InvalidStatusTransitionException(existing.getStatus(), req.status());
         existing.setStatus(req.status());
+        existing.setStatusChangedAt(LocalDateTime.now(clock));
         Application updatedApplication = applicationRepository.save(existing);
         return ApplicationResponse.fromEntity(updatedApplication);
     }
@@ -107,7 +109,8 @@ public class ApplicationService {
             ApplicationSpecification.hasWorkMode(f.workMode()),
             ApplicationSpecification.companyContains(f.companyName()),
             ApplicationSpecification.appliedBetween(f.startDate(), f.endDate()),
-            ApplicationSpecification.salaryAtLeast(f.minSalary())
+            ApplicationSpecification.salaryAtLeast(f.minSalary()),
+            ApplicationSpecification.statusChangesAt(f.statusChangedAt())
         );
     }
     public Page<ApplicationResponse> listApplications(ApplicationFilter f, Pageable pageable) {
@@ -115,15 +118,18 @@ public class ApplicationService {
                                     .map(ApplicationResponse::fromEntity);
     }
     public Page<ApplicationFollowup> getFollowUps(Integer days, Pageable pageable){
-        LocalDate today = LocalDate.now(clock);
-        LocalDate cutoff = today.minusDays(days);
+        LocalDateTime today = LocalDateTime.now(clock);
+        LocalDateTime cutoff = today.minusDays(days);
+        if (days < 1 || days > 364)
+            throw new InvalidRangeException(days);
         ApplicationFilter followUpFilter = new ApplicationFilter(
             ApplicationStatus.AWAITING_RESPONSE,
-            null,      // keep the caller's other filters
             null,
             null,
-            cutoff,            // dateApplied <= today - days
-            null
+            null,
+            null,
+            null,
+            cutoff
         );
 
         return applicationRepository.findAll(toSpec(followUpFilter), pageable)

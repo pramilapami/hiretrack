@@ -6,6 +6,8 @@ import com.hiretrack.entity.Application;
 import com.hiretrack.enums.ApplicationStatus;
 import com.hiretrack.enums.WorkMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Clock;
 
 
 public class ApplicationSpecification{
@@ -68,6 +70,11 @@ public class ApplicationSpecification{
             return cb.and(
                 cb.greaterThanOrEqualTo(root.get("salaryMax"), salary)
             );
+        };
+    }
+    public static Specification<Application> statusChangesAt(LocalDateTime changedAt){
+        return (root, query, cb) -> {
+            return cb.greaterThanOrEqualTo(root.get("statusChangedAt"), changedAt);
         };
     }
 }

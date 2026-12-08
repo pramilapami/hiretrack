@@ -22,14 +22,12 @@ mvn verify
 | POST | /api/applications | Status always starts as APPLIED |
 | GET | /api/applications | Filters: status, workMode, companyName, startDate, endDate, minSalary; page/size/sort |
 | GET | /api/applications/{id}
+| GET | /api/applications/follow-ups?days
 | GET | /api/applications/search?q
 | GET | /api/applications/stats
 | PUT | /api/applications/{id}
-| PATCH | /api/applications/{id}/status
 | DELETE | /api/applications/{id} (returns 204)
-| PUT | /api/applications/{id}
 | PATCH | /api/applications/{id}/status
-| DELETE | /api/applications/{id} (returns 204)
 
 ## Examples
 ```bash

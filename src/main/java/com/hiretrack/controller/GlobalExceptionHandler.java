@@ -5,6 +5,7 @@ import com.hiretrack.exception.ApplicationNotFoundException;
 import com.hiretrack.exception.DuplicateApplicationException;
 import com.hiretrack.exception.InvalidStatusTransitionException;
 import com.hiretrack.exception.InvalidSalaryRangeException;
+import com.hiretrack.exception.InvalidRangeException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -56,7 +57,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Instant.now(), s.value(), s.getReasonPhrase(), ex.getMessage(), path, null));
     }
 
-    @ExceptionHandler({InvalidSalaryRangeException.class, PropertyReferenceException.class})
+    @ExceptionHandler({InvalidSalaryRangeException.class, PropertyReferenceException.class, InvalidRangeException.class})
     public ResponseEntity<ErrorResponse> invalidSalary(RuntimeException ex, HttpServletRequest req){
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
     }

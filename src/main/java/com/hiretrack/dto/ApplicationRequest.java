@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.PastOrPresent;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import jakarta.validation.constraints.NotNull;
 
 public record ApplicationRequest (
@@ -25,13 +26,14 @@ public record ApplicationRequest (
     @PastOrPresent(message = "Date applied cannot be in the future")
     LocalDate dateApplied,
     String source,
-    String notes
+    String notes,
+    LocalDateTime statusChangedAt
 ){
     private static String trimOrNull(String s) { return s == null ? null : s.trim(); }
 
     public Application toEntity(){
         return new Application(
-            trimOrNull(companyName), trimOrNull(jobTitle), trimOrNull(location), workMode, ApplicationStatus.APPLIED, salaryMin, salaryMax, dateApplied, trimOrNull(source), trimOrNull(notes)
+            trimOrNull(companyName), trimOrNull(jobTitle), trimOrNull(location), workMode, ApplicationStatus.APPLIED, salaryMin, salaryMax, dateApplied, trimOrNull(source), trimOrNull(notes), statusChangedAt
         );
     }
     public Application applyTo(Application app){
@@ -44,6 +46,7 @@ public record ApplicationRequest (
         app.setDateApplied(dateApplied);
         app.setSource(trimOrNull(source));
         app.setNotes(trimOrNull(notes));
+        app.setStatusChangedAt(statusChangedAt);
         return app;
     }
 }

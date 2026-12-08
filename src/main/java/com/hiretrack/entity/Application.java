@@ -50,7 +50,8 @@ public class Application {
             Integer salaryMax,
             LocalDate dateApplied,
             String source,
-            String notes
+            String notes,
+            LocalDateTime statusChangedAt
     ) {
         this.companyName = companyName;
         this.jobTitle = jobTitle;
@@ -62,6 +63,7 @@ public class Application {
         this.dateApplied = dateApplied;
         this.source = source;
         this.notes = notes;
+        this.statusChangedAt = statusChangedAt;
     }
 
     @Id
@@ -103,6 +105,9 @@ public class Application {
     @Column(name = "notes", length = 1000)
     private String notes;
 
+    @Column(name = "status_changed_at", nullable = false)
+    private LocalDateTime statusChangedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -110,8 +115,4 @@ public class Application {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    @UpdateTimestamp
-    @Column(name = "status_changed_at", nullable = false)
-    private LocalDateTime statusChangedAt;
 }

@@ -13,11 +13,9 @@ public record ApplicationFollowup(
     ApplicationStatus status,
     LocalDateTime statusChangedAt,
     Long daysWaiting
-){
-    public static ApplicationFollowup fromEntity(Application application, LocalDate today){
-        LocalDate lastActivity = application.getStatusChangedAt() != null
-            ? application.getStatusChangedAt().toLocalDate()
-            : application.getDateApplied();
+) {
+    public static ApplicationFollowup fromEntity(Application application, LocalDateTime today){
+        LocalDate lastActivity = application.getStatusChangedAt().toLocalDate();
         return new ApplicationFollowup(
             application.getId(),
             application.getCompanyName(),
