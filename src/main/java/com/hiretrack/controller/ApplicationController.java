@@ -3,6 +3,7 @@ package com.hiretrack.controller;
 import com.hiretrack.dto.ApplicationResponse;
 import com.hiretrack.dto.ApplicationRequest;
 import com.hiretrack.dto.StatusUpdateRequest;
+import com.hiretrack.dto.ApplicationFollowup;
 import com.hiretrack.dto.ApplicationStatsResponse;
 import com.hiretrack.service.ApplicationService;
 import com.hiretrack.entity.Application;
@@ -28,6 +29,8 @@ import com.hiretrack.enums.ApplicationStatus;
 import com.hiretrack.enums.WorkMode;
 import com.hiretrack.dto.ApplicationFilter;
 import java.time.LocalDate;
+import jakarta.validation.constraints.Min;
+import static org.springframework.data.domain.Sort.Direction.ASC;
 import static org.springframework.data.domain.Sort.Direction.DESC;
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 
@@ -55,7 +58,13 @@ public class ApplicationController {
     ) {
         return applicationService.listApplications(new ApplicationFilter(status, workMode, companyName, startDate, endDate, minSalary), pageable);
     }
-
+    @GetMapping("/follow-ups")
+    public Page<ApplicationFollowup> followUps(
+        @RequestParam(defaultValue = "7") @Min(0) int days,
+        @PageableDefault(size = 10, sort = "dateApplied", direction = ASC) Pageable pageable
+    ) {
+        return applicationService.getFollowUps(days, pageable);
+    }
     @GetMapping("/stats")
     public ApplicationStatsResponse getStats(){
         return applicationService.getStats();

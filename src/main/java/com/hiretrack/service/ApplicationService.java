@@ -3,6 +3,7 @@ package com.hiretrack.service;
 import com.hiretrack.dto.ApplicationResponse;
 import com.hiretrack.dto.ApplicationRequest;
 import com.hiretrack.dto.StatusUpdateRequest;
+import com.hiretrack.dto.ApplicationFollowup;
 import com.hiretrack.dto.ApplicationStatsResponse;
 import com.hiretrack.entity.Application;
 import com.hiretrack.repository.ApplicationRepository;
@@ -23,13 +24,17 @@ import org.springframework.data.domain.Pageable;
 import java.util.EnumMap;
 import java.util.Map;
 import jakarta.transaction.Transactional;
+import java.time.Clock;
+import java.time.LocalDate;
 
 @Service
 public class ApplicationService {
     private final ApplicationRepository applicationRepository;
+    private final Clock clock;
 
-    public ApplicationService(ApplicationRepository applicationRepository) {
+    public ApplicationService(ApplicationRepository applicationRepository, Clock clock) {
         this.applicationRepository = applicationRepository;
+        this.clock = clock;
     }
 
     public List<ApplicationResponse> getAllApplications() {
@@ -96,16 +101,33 @@ public class ApplicationService {
             .map(ApplicationResponse::fromEntity)
             .toList();
     }
-    public Page<ApplicationResponse> listApplications(ApplicationFilter f, Pageable pageable) {
-        Specification<Application> spec = Specification.allOf(
+    private Specification<Application> toSpec(ApplicationFilter f) {
+        return Specification.allOf(
             ApplicationSpecification.hasStatusIn(f.status()),
             ApplicationSpecification.hasWorkMode(f.workMode()),
             ApplicationSpecification.companyContains(f.companyName()),
             ApplicationSpecification.appliedBetween(f.startDate(), f.endDate()),
             ApplicationSpecification.salaryAtLeast(f.minSalary())
         );
-        return applicationRepository.findAll(spec, pageable)
+    }
+    public Page<ApplicationResponse> listApplications(ApplicationFilter f, Pageable pageable) {
+        return applicationRepository.findAll(toSpec(f), pageable)
                                     .map(ApplicationResponse::fromEntity);
+    }
+    public Page<ApplicationFollowup> getFollowUps(Integer days, Pageable pageable){
+        LocalDate today = LocalDate.now(clock);
+        LocalDate cutoff = today.minusDays(days);
+        ApplicationFilter followUpFilter = new ApplicationFilter(
+            ApplicationStatus.AWAITING_RESPONSE,
+            null,      // keep the caller's other filters
+            null,
+            null,
+            cutoff,            // dateApplied <= today - days
+            null
+        );
+
+        return applicationRepository.findAll(toSpec(followUpFilter), pageable)
+                                    .map(app -> ApplicationFollowup.fromEntity(app, today));
     }
 
     public ApplicationStatsResponse getStats() {

@@ -45,4 +45,10 @@ class ApplicationControllerTest {
             {"status":"APPLIED"}"""))
            .andExpect(status().isConflict());
     }
+
+    @Test
+    void folloup_returns() throws Exception {
+        mvc.perform(get("/api/applications/follow-ups").param("days", "28"))
+           .andExpect(jsonPath("$.content[*].companyName", hasItem("Apple")));
+    }
 }

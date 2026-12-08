@@ -16,6 +16,7 @@ import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.PastOrPresent;
 import org.springframework.data.annotation.CreatedDate;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 import com.hiretrack.enums.ApplicationStatus;
 import com.hiretrack.enums.WorkMode;
@@ -105,4 +106,12 @@ public class Application {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @UpdateTimestamp
+    @Column(name = "status_changed_at", nullable = false)
+    private LocalDateTime statusChangedAt;
 }

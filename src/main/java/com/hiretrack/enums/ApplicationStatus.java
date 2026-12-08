@@ -1,6 +1,7 @@
 package com.hiretrack.enums;
 
 import java.util.Set;
+import java.util.List;
 
 public enum ApplicationStatus {
     APPLIED,
@@ -9,6 +10,10 @@ public enum ApplicationStatus {
     OFFER,
     REJECTED,
     WITHDRAWN;
+
+    public static final List<ApplicationStatus> AWAITING_RESPONSE =
+            List.of(APPLIED, SCREENING, INTERVIEW);
+
 
     public boolean canMoveTo(ApplicationStatus next) {
         return switch (this) {
