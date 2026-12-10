@@ -72,9 +72,7 @@ public class ApplicationSpecification{
             );
         };
     }
-    public static Specification<Application> statusChangesAt(LocalDateTime changedAt){
-        return (root, query, cb) -> {
-            return cb.greaterThanOrEqualTo(root.get("statusChangedAt"), changedAt);
-        };
+    public static Specification<Application> statusChangedBefore(LocalDateTime cutoff) {
+        return (root, q, cb) -> cutoff == null ? null : cb.lessThan(root.get("statusChangedAt"), cutoff);
     }
 }

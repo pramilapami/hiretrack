@@ -30,6 +30,7 @@ import com.hiretrack.enums.WorkMode;
 import com.hiretrack.dto.ApplicationFilter;
 import java.time.LocalDate;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import static org.springframework.data.domain.Sort.Direction.ASC;
 import static org.springframework.data.domain.Sort.Direction.DESC;
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
@@ -60,8 +61,8 @@ public class ApplicationController {
     }
     @GetMapping("/follow-ups")
     public Page<ApplicationFollowup> followUps(
-        @RequestParam(defaultValue = "7") @Min(0) Integer days,
-        @PageableDefault(size = 10, sort = "dateApplied", direction = ASC) Pageable pageable
+        @RequestParam(defaultValue = "7") @Min(1) @Max(365) Integer days,
+        @PageableDefault(size = 10, sort = "statusChangedAt", direction = ASC) Pageable pageable
     ) {
         return applicationService.getFollowUps(days, pageable);
     }

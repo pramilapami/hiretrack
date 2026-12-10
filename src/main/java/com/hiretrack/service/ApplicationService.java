@@ -66,6 +66,7 @@ public class ApplicationService {
         checkDuplicate(request);
         validateSalaryRange(request.salaryMin(), request.salaryMax());
         Application app = request.toEntity();
+        app.setStatusChangedAt(LocalDateTime.now(clock));
 
         return ApplicationResponse.fromEntity(applicationRepository.save(app));
     }
@@ -75,7 +76,6 @@ public class ApplicationService {
                 request.companyName().trim(), request.jobTitle().trim(), request.dateApplied(), id)){
             throw new DuplicateApplicationException(request.companyName().trim(), request.jobTitle().trim(), request.dateApplied());
         }
-        existing.setStatusChangedAt(LocalDateTime.now(clock));
         validateSalaryRange(request.salaryMin(), request.salaryMax());
         request.applyTo(existing);
         return ApplicationResponse.fromEntity(applicationRepository.save(existing));
@@ -109,31 +109,30 @@ public class ApplicationService {
             ApplicationSpecification.hasWorkMode(f.workMode()),
             ApplicationSpecification.companyContains(f.companyName()),
             ApplicationSpecification.appliedBetween(f.startDate(), f.endDate()),
-            ApplicationSpecification.salaryAtLeast(f.minSalary()),
-            ApplicationSpecification.statusChangesAt(f.statusChangedAt())
+            ApplicationSpecification.salaryAtLeast(f.minSalary())
         );
     }
     public Page<ApplicationResponse> listApplications(ApplicationFilter f, Pageable pageable) {
-        return applicationRepository.findAll(toSpec(f), pageable)
-                                    .map(ApplicationResponse::fromEntity);
+        return applicationRepository.findAll(
+            Specification.allOf(
+                ApplicationSpecification.hasStatusIn(f.status()),
+                ApplicationSpecification.hasWorkMode(f.workMode()),
+                ApplicationSpecification.companyContains(f.companyName()),
+                ApplicationSpecification.appliedBetween(f.startDate(), f.endDate()),
+                ApplicationSpecification.salaryAtLeast(f.minSalary())
+            ), pageable
+        ).map(ApplicationResponse::fromEntity);
     }
     public Page<ApplicationFollowup> getFollowUps(Integer days, Pageable pageable){
         LocalDateTime today = LocalDateTime.now(clock);
         LocalDateTime cutoff = today.minusDays(days);
-        if (days < 1 || days > 364)
+        if (days < 1 || days > 365)
             throw new InvalidRangeException(days);
-        ApplicationFilter followUpFilter = new ApplicationFilter(
-            ApplicationStatus.AWAITING_RESPONSE,
-            null,
-            null,
-            null,
-            null,
-            null,
-            cutoff
-        );
 
-        return applicationRepository.findAll(toSpec(followUpFilter), pageable)
-                                    .map(app -> ApplicationFollowup.fromEntity(app, today));
+        return applicationRepository.findAll(Specification.allOf(
+            ApplicationSpecification.hasStatusIn(ApplicationStatus.AWAITING_RESPONSE),
+            ApplicationSpecification.statusChangedBefore(cutoff)
+        ), pageable).map(app -> ApplicationFollowup.fromEntity(app, today));
     }
 
     public ApplicationStatsResponse getStats() {

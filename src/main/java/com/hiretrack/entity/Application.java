@@ -105,7 +105,7 @@ public class Application {
     @Column(name = "notes", length = 1000)
     private String notes;
 
-    @Column(name = "status_changed_at", nullable = false)
+    @Column(name = "status_changed_at")
     private LocalDateTime statusChangedAt;
 
     @CreationTimestamp

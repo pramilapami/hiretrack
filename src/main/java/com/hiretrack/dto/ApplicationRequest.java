@@ -26,14 +26,13 @@ public record ApplicationRequest (
     @PastOrPresent(message = "Date applied cannot be in the future")
     LocalDate dateApplied,
     String source,
-    String notes,
-    LocalDateTime statusChangedAt
+    String notes
 ){
     private static String trimOrNull(String s) { return s == null ? null : s.trim(); }
 
     public Application toEntity(){
         return new Application(
-            trimOrNull(companyName), trimOrNull(jobTitle), trimOrNull(location), workMode, ApplicationStatus.APPLIED, salaryMin, salaryMax, dateApplied, trimOrNull(source), trimOrNull(notes), statusChangedAt
+            trimOrNull(companyName), trimOrNull(jobTitle), trimOrNull(location), workMode, ApplicationStatus.APPLIED, salaryMin, salaryMax, dateApplied, trimOrNull(source), trimOrNull(notes)
         );
     }
     public Application applyTo(Application app){
@@ -46,7 +45,6 @@ public record ApplicationRequest (
         app.setDateApplied(dateApplied);
         app.setSource(trimOrNull(source));
         app.setNotes(trimOrNull(notes));
-        app.setStatusChangedAt(statusChangedAt);
         return app;
     }
 }
